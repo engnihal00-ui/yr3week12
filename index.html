@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Year 3 ICT – Adding an Interactive Element to My Game</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{color-scheme:dark;--bg:#0b1033;--card:#161d52;--line:#2c3690;--y:#ffd23f;--c:#3ee0ff;--g:#35e89a;--p:#b794ff;--r:#ff5d73;--o:#ff9f43}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:#05071c;color:#fff;font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif}
+#st{position:absolute;width:1920px;height:1080px;transform-origin:0 0;padding:18px 24px;display:flex;flex-direction:column;gap:14px;background:radial-gradient(circle at 12% 0,#1c2a7a 0,transparent 45%),radial-gradient(circle at 100% 100%,#3a1670 0,transparent 40%),var(--bg)}
+header{height:116px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 30px;border-radius:24px;background:linear-gradient(100deg,#2145e6,#7a2ff0 60%,#d4349b);box-shadow:0 6px 0 #0a0f40}
+h1{font-size:44px}
+.chips{display:flex;gap:10px;margin-top:8px;align-items:center}.chips span{background:rgba(0,0,0,.28);border-radius:30px;padding:4px 14px;font-size:22px;font-weight:700}
+.sb{font:800 22px inherit;font-family:inherit;border:3px solid #fff;background:transparent;color:#fff;border-radius:30px;padding:2px 16px;cursor:pointer}.sb.on{background:#fff;color:#2a1a90}
+.clk{text-align:right}#clock{font:800 60px/1 Consolas,monospace;color:var(--y)}#date{font-size:26px;font-weight:700;margin-top:4px}
+#main{flex:1;min-height:0;position:relative}
+.pane{position:absolute;inset:0;display:none;gap:16px}.pane.on{display:flex}
+.col{display:flex;flex-direction:column;gap:16px;min-height:0}
+.c{background:var(--card);border:3px solid var(--line);border-radius:24px;padding:16px 22px;min-height:0;position:relative;overflow:hidden}
+.c h2{font-size:28px;margin-bottom:10px}
+.t1{border-color:var(--y)}.t2{border-color:var(--c)}.t3{border-color:var(--g)}.t4{border-color:var(--p)}.t5{border-color:var(--o)}
+.b{font:800 26px inherit;font-family:inherit;border:0;border-radius:14px;padding:12px 20px;color:#fff;cursor:pointer;background:#3a6bff;box-shadow:0 4px 0 rgba(0,0,0,.35)}
+.b:hover{filter:brightness(1.18)}.b:active{transform:translateY(3px);box-shadow:none}.b.gr{background:#13a870}.b.rd{background:#e0405a}.b.yl{background:#e0a400;color:#1a1200}.b:disabled{opacity:.5;cursor:default}
+#big{font:800 120px/1 Consolas,monospace;text-align:center;color:var(--y)}
+.bar{height:16px;border-radius:9px;background:#0a0f40;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,var(--c),var(--g));transition:width .4s}
+#sn{font-size:29px;font-weight:800;text-align:center}#stime{font:800 80px/1.1 Consolas,monospace;text-align:center}
+#now{font-size:22px;text-align:center;min-height:90px;color:#cfd6ff;line-height:1.3;margin-top:4px}
+.warn{color:var(--r)!important;animation:bl .8s infinite}@keyframes bl{50%{opacity:.35}}
+.ctl{display:flex;gap:10px;justify-content:center;margin:8px 0}
+.sl{display:flex;align-items:center;gap:12px;padding:5px 14px;margin-top:5px;border-radius:14px;font-size:24px;font-weight:700;background:#0f1650;cursor:pointer;border:2px solid transparent}
+.sl i{width:18px;height:18px;border-radius:50%;flex:none}.sl b{margin-left:auto;font-family:Consolas,monospace}.sl.act{border-color:#fff;background:#243099}.sl.done{opacity:.5}
+.ck{display:flex;align-items:center;gap:14px;font-size:25px;padding:8px 12px;margin-bottom:6px;border-radius:12px;background:#0f1650;cursor:pointer;user-select:none;line-height:1.25}
+.ck:hover{background:#1b2580}.bx{width:34px;height:34px;flex:none;border-radius:9px;border:3px solid var(--g);display:grid;place-items:center;font-size:26px;color:#06231a}
+.ck.on .bx{background:var(--g)}.ck.on .bx:after{content:"✓";font-weight:900}.ck.on span:last-child{opacity:.7}
+.mn{margin-left:auto;background:#243099;border-radius:20px;padding:2px 12px;font-size:21px;white-space:nowrap}
+.pg{display:flex;align-items:center;gap:14px;margin-top:8px}.pg .bar{flex:1;height:24px;margin:0}.pg b{font-size:34px;min-width:90px;text-align:right;color:var(--g)}
+.val{background:linear-gradient(135deg,#7a1f6b,#c2397f);border-color:#ff8fc4}
+.val q{display:block;font-size:23px;font-style:italic;margin-bottom:8px;quotes:"“" "”"}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:21px;font-weight:700}.g2 div{background:rgba(0,0,0,.25);border-radius:12px;padding:6px 12px}
+.tag{display:inline-block;background:#0f1650;border-radius:20px;padding:3px 14px;margin:3px;font-weight:700;font-size:22px}
+.ms{background:linear-gradient(160deg,#102a6e,#142060);border-color:var(--y)}
+#sky{position:relative;height:240px;border-radius:16px;background:linear-gradient(#0a0f40,#243099);overflow:hidden}
+.sp{position:absolute;top:8px;left:22%;font-size:54px;cursor:pointer}#catch{position:absolute;bottom:4px;left:44%;font-size:58px}
+#bub{position:absolute;bottom:78px;left:36%;background:#fff;color:#111;border-radius:16px;padding:6px 16px;font-size:26px;font-weight:800;display:none}
+.stat{font-size:25px;font-weight:800;text-align:center}
+nav{height:66px;flex:none;display:flex;gap:12px}
+nav button{flex:1;font:800 27px inherit;font-family:inherit;color:#fff;border:3px solid var(--line);border-radius:20px 20px 0 0;background:#10175a;cursor:pointer}
+nav button:hover{background:#1c2780}nav button.on{background:linear-gradient(90deg,#2d5bff,#9a3cf5);border-color:#fff}
+.qh{display:flex;justify-content:space-between;align-items:center;font-size:28px;font-weight:800;margin-bottom:12px}
+.pill{background:var(--y);color:#241a00;border-radius:30px;padding:6px 22px;font-size:30px}
+.qq{font-size:36px;font-weight:800;margin:10px 0 16px;line-height:1.3}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:14px}.opts .b{font-size:30px;text-align:left;background:#26338f;padding:20px 26px}
+.opts .b.ok,.mrow.ok{background:#13a870!important}.opts .b.no,.mrow.no{background:#c93550!important}
+.fb{font-size:29px;font-weight:700;margin-top:16px;min-height:80px}
+pre.rule{font:800 28px/1.4 Consolas,monospace;background:#05082b;border:2px dashed var(--c);border-radius:14px;padding:10px 16px;color:var(--c)}
+.mrow{display:flex;gap:20px;align-items:center;font-size:30px;font-weight:700;padding:10px 20px;border-radius:14px;background:#26338f;margin-bottom:10px}
+.mrow span{width:300px}select{font:700 26px inherit;font-family:inherit;padding:8px 12px;border-radius:10px;border:2px solid var(--c);background:#05082b;color:#fff}
+.rv{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:25px;margin:12px 0}.rv div{padding:10px 16px;border-radius:12px;background:#0f1650}
+.code{font:700 24px/1.4 Consolas,monospace;background:#05082b;border-radius:12px;padding:8px 14px;margin-bottom:8px;color:#ffe9a8}
+.small{font-size:23px;line-height:1.35}.small b{color:var(--y)}
+textarea{width:100%;height:150px;font:600 25px inherit;font-family:inherit;background:#05082b;color:#fff;border:2px solid var(--line);border-radius:12px;padding:10px;resize:none}
+.tl{display:flex;flex-direction:column;gap:14px}.tl .b{font-size:32px;padding:22px;text-align:left;border:4px solid transparent}.tl .b.sel{border-color:#fff;transform:scale(1.03)}
+.sq{display:flex;gap:16px}.sq>div{flex:1}.sq .b{display:block;width:100%;font-size:21px;margin-bottom:8px;text-align:left;background:#26338f}
+.sq .mrow{font-size:22px;padding:8px 14px;margin-bottom:8px}
+.tr{font-size:25px}.tr .mrow{font-size:25px}.tr .mrow span{width:330px}.tr .b{font-size:22px;padding:6px 14px;background:#26338f}.tr .b.sel{background:#13a870}.tr .b.sel.bug{background:#c93550}
+</style></head><body>
+<div id="st">
+<header>
+ <div><h1>⭐ Adding an Interactive Element to My Game</h1>
+ <div class="chips"><span>💻 ICT</span><span>🎒 Year 3</span><span>👩‍🏫 Eng. Nihal Saeed</span><span>⏱ 50 min</span><span>Week 12</span><button class="sb" data-s="1">Session 1</button><button class="sb" data-s="2">Session 2</button></div></div>
+ <div class="clk"><div id="clock">00:00:00</div><div id="date"></div></div>
+</header>
+<div id="main">
+<section class="pane on" id="p0">
+ <div class="c t1" style="width:600px;flex:none">
+  <h2>⏳ Lesson time left</h2>
+  <div id="big">50:00</div><div class="bar"><i id="tb"></i></div>
+  <div id="sn"></div><div id="stime">05:00</div><div class="bar"><i id="sb"></i></div>
+  <div id="now"></div>
+  <div class="ctl"><button class="b gr" id="go">▶ Start</button><button class="b yl" id="skip">⏭ Next</button><button class="b rd" id="rs">↺ Reset</button></div>
+  <div id="stages"></div>
+ </div>
+ <div class="col" style="width:640px;flex:none">
+  <div class="c t2" style="flex:none;height:330px"><h2>🎯 Learning objective</h2>
+   <div style="font-size:21px;color:#cfd6ff" id="lt"></div><div style="font-size:26px;font-weight:700;margin:6px 0 8px;line-height:1.25" id="lo"></div><div id="voc"></div></div>
+  <div class="c t3" style="flex:1"><h2>✅ Success criteria – I can:</h2><div id="sc"></div>
+   <div class="pg"><div class="bar"><i id="scb"></i></div><b id="scp">0%</b></div></div>
+ </div>
+ <div class="col" style="flex:1">
+  <div class="c ms" style="flex:1"><h2 style="display:flex;justify-content:space-between;align-items:center">⭐ Catch the Falling Stars <button class="b" id="two" style="font-size:21px;padding:6px 14px">➕ Second star</button></h2>
+   <div id="sky"><span class="sp" id="s1">⭐</span><span class="sp" id="s2" style="left:62%;display:none">🌟</span><div id="catch">🧺</div><div id="bub"></div></div>
+   <div class="ctl"><button class="b gr" id="bf">🏁 Green flag</button><button class="b" id="bs">⌨ Space key</button><button class="b" id="bc">🖱 Click sprite</button></div>
+   <div class="stat" id="smsg">An event starts a script. Try one!</div>
+   <div style="text-align:center;margin-top:8px"><span class="tag">Run</span>→<span class="tag">Look</span>→<span class="tag">Find</span>→<span class="tag">Fix</span></div>
+  </div>
+  <div class="c val" style="flex:none;height:250px"><h2>🌟 VALUE OF THE MONTH: RESPECTING OTHERS</h2>
+   <q>Respect is shown through our words, actions and the way we treat others.</q>
+   <div class="g2"><div>👂 Listen when others are speaking</div><div>💡 Respect your partner’s ideas</div><div>🧰 Share equipment responsibly</div><div>💛 Give helpful, kind feedback</div></div></div>
+ </div>
+</section>
+<section class="pane" id="p1"><div class="c t4" style="flex:1;padding:24px 40px"><div id="qa"></div></div></section>
+<section class="pane" id="p2" style="display:none">
+ <div style="flex:1;display:grid;grid-template-columns:1.1fr 1fr;grid-template-rows:1fr 1fr;gap:16px;min-height:0">
+  <div class="c t3"><h2>💻 PictoBlox practical – 20 min</h2><div id="pc"></div><div class="pg"><div class="bar"><i id="pcb"></i></div><b id="pcp">0%</b></div></div>
+  <div class="c t2 small" id="ref"></div>
+  <div class="c t4" id="act"></div>
+  <div class="c t5 small" id="xt"></div>
+ </div>
+</section>
+<section class="pane" id="p3">
+ <div id="pq" style="flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:16px"></div>
+ <div class="c t5" style="width:560px;flex:none"><h2>🚦 Check the success criteria</h2>
+  <div class="tl"><button class="b gr">🟢 Green – I can do it independently</button><button class="b yl">🟡 Yellow – I need a little help</button><button class="b rd">🔴 Red – I need more practice</button></div>
+  <div class="stat" id="tlm" style="margin-top:20px;min-height:80px"></div></div>
+</section>
+</div>
+<nav><button class="on" data-p="0">🏠 Dashboard</button><button data-p="1">📝 Assessment Zone</button><button data-p="2">💻 Practical Task – Live Coding</button><button data-p="3">🎯 Plenary &amp; Exit Ticket</button></nav>
+</div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pad=n=>String(n).padStart(2,"0"),fmt=s=>pad(Math.floor(s/60))+":"+pad(s%60);
+const D={1:{sub:"Session 1: Adding a second interactive element to a game.",lo:"Add a second interactive element (second sprite or event) to my game and test it.",
+ voc:["game","sprite","event","interaction","script","code block","sequence","test","debug"],
+ sc:["I can add a second interactive element to my existing game.","I can choose a suitable sprite or event to make it more interactive.","I can test the game to check the new element works.","I can find and fix a simple error."],
+ steps:[["Open the project; click the green flag.",3],["Add a second sprite (Option A) or a new event (Option B).",5],["Build the script: event first, then the steps.",5],["Run and test. Fix: Run → Look → Find → Fix.",4],["Play a partner’s game; save.",3]],
+ now:["Play “Catch the Falling Stars”. What moves? What starts it? Partners name one sprite and one event.","Model in PictoBlox: a “Bonus” sprite or a key event. Order 3 sequence cards.","Open StarGame_Name. Follow the step cards to choose your second element.","Build and test your second element in PictoBlox.","Exit ticket + Think–Pair–Share. Check the success criteria."],
+ ref:'<h2>🧱 Script ideas</h2><b>Option A – Bonus sprite</b><div class="code">when green flag clicked<br>go to x: -100 y: 150<br>repeat 10<br>&nbsp;&nbsp;change y by -10</div><b>Option B – New event</b><div class="code">when space key pressed<br>say “Caught it!”</div>',
+ act:"seq",plen:["My second element is…","The event is…","I tested it by…","Think–Pair–Share: How does it make the game more interesting?"],
+ xt:'<b>🚀 Extension:</b> add a third element, “when this sprite clicked” → say a message. Change the second sprite’s speed.<br><b>🤝 Support:</b> partly built project (one block missing), step cards with block pictures, sentence starters, peer buddy.<br><b>🏠 Homework:</b> “My Next Interaction” – draw your game, label your second element and name its event.',
+ q:[{t:"Multiple choice",q:"What is an EVENT in a game?",a:"Something that starts a script, like pressing a key",o:["Something that starts a script, like pressing a key","A picture of a backdrop","A sound file","A sprite that looks like a star"],f:"An event (like the green flag or a key) starts the script."},
+ {t:"True or False",q:"A sprite is a character or object in our game.",a:"True",o:["True","False"],f:"Sprites are the characters and objects, like the star."},
+ {t:"Match the words",q:"Match each word to its meaning.",m:[["Sprite","A character or object"],["Event","Starts a script"],["Script","Blocks joined in order"]],f:"Sprite = who, event = what starts it, script = what it does."},
+ {t:"Sequence",q:"Which block comes FIRST in a script?",a:"when green flag clicked",o:["when green flag clicked","repeat 10","change y by -10","go to x: -100 y: 150"],f:"Event first, then the steps."},
+ {t:"Find the error",q:"Nothing happens when I click the flag. What is missing?",code:"go to x: -100 y: 150\nrepeat 10\n  change y by -10",a:"An event block at the start",o:["An event block at the start","A new backdrop","A bigger sprite","A sound"],f:"Without an event block the script never starts."},
+ {t:"Predict",q:"The Bonus star starts at y: 150 and repeats “change y by -10” 10 times. Where does it end?",a:"y: 50",o:["y: 50","y: 150","y: 250","y: 10"],f:"10 × -10 = -100, and 150 − 100 = 50."}]},
+2:{sub:"Session 2: Testing, improving and refining the game with a second interactive element.",lo:"Test, debug and improve my game’s second interactive element.",
+ voc:["game","sprite","event","interaction","script","code block","sequence","test","debug","bug"],
+ sc:["I can test my game with different interactions.","I can find and debug a simple error.","I can improve my second interactive element.","I can show my working game and explain how the element makes it more interactive."],
+ steps:[["Open StarGame_Name; test three interactions.",4],["Debug the script: Run → Look → Find → Fix.",5],["Improve one thing, e.g. change y by -15 or add a sound.",5],["Test again; play a partner’s game (two stars and a wish).",3],["Save as StarGame_Name_Final and demonstrate it.",3]],
+ now:["“Spot the bug”: a script with no event block. Predict, then run it.","Model testing, a test table and Run → Look → Find → Fix. Model one improvement.","Complete the test table, find one thing to fix and tell a partner.","Test, debug and improve StarGame_Name.","Three pupils demonstrate. Exit ticket. Self-assess."],
+ ref:'<h2>🐞 Run → Look → Find → Fix</h2><div class="code">1 Run – play the script<br>2 Look – what went wrong?<br>3 Find – which block?<br>4 Fix – change it, then test again</div><b>Improve ideas:</b> change y by -15 · add a sound · change the size · add a message',
+ act:"test",plen:["My second element is…","A bug I fixed was…","It makes my game more interesting because…","Two stars and a wish for a partner’s game"],
+ xt:'<b>🚀 Extension:</b> add another event or “if touching catcher” → say “Caught!”. Add a second backdrop.<br><b>🤝 Support:</b> partly completed code (one gap), visual debug card, sentence starters, peer buddy.<br><b>🏠 Homework:</b> “Game Instructions” – write or draw how to play, circle the second element and plan one more.',
+ q:[{t:"Multiple choice",q:"What is a bug?",a:"A mistake in the code",o:["A mistake in the code","A new sprite","A keyboard key","A sound"],f:"A bug is a mistake that stops the code working properly."},
+ {t:"True or False",q:"After we fix a bug, we should test the game again.",a:"True",o:["True","False"],f:"Testing again checks the fix really works."},
+ {t:"Match the steps",q:"Match each debugging step to its job.",m:[["Run","Play the script"],["Look","Notice what went wrong"],["Find","Spot the wrong block"],["Fix","Change it and test again"]],f:"Run → Look → Find → Fix."},
+ {t:"Order",q:"What is the correct debugging order?",a:"Run → Look → Find → Fix",o:["Run → Look → Find → Fix","Fix → Find → Look → Run","Look → Run → Fix → Find","Find → Fix → Run → Look"],f:"First run it, then look, find, and fix."},
+ {t:"Find the error",q:"Nothing happens when I press the space key. What is the bug?",code:"say “Caught it!”",a:"There is no “when space key pressed” block",o:["There is no “when space key pressed” block","The sprite is too small","The backdrop is wrong","The game has no sound"],f:"The event block starts the script."},
+ {t:"Predict",q:"We change “change y by -10” to “change y by -15”. What happens to the star?",a:"It falls faster and further",o:["It falls faster and further","It falls slower","It stops moving","It turns into a bug"],f:"A bigger step makes the star move more each time."}]}};
+let ses=1;
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080),e=$("#st");e.style.transform="scale("+s+")";e.style.left=(innerWidth-1920*s)/2+"px";e.style.top=(innerHeight-1080*s)/2+"px"}
+addEventListener("resize",fit);fit();
+function clock(){const d=new Date();$("#clock").textContent=pad(d.getHours())+":"+pad(d.getMinutes())+":"+pad(d.getSeconds());$("#date").textContent="📅 "+d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}
+clock();setInterval(clock,500);
+$$("nav button").forEach(b=>b.onclick=()=>{$$("nav button").forEach(x=>x.classList.toggle("on",x==b));$$(".pane").forEach((p,i)=>{p.classList.toggle("on",i==b.dataset.p);p.style.display=""})});
+function chk(box,items,bar,pct){const s=items.map(()=>0);box.innerHTML=items.map(t=>'<div class="ck"><span class="bx"></span><span style="flex:1;display:flex;align-items:center;gap:10px">'+t+"</span></div>").join("");
+ const upd=()=>{const p=Math.round(s.filter(Boolean).length/items.length*100);bar.style.width=p+"%";pct.textContent=p+"%"};
+ [...box.children].forEach((e,i)=>e.onclick=()=>{s[i]=!s[i];e.classList.toggle("on",!!s[i]);upd()});upd()}
+/* sim */
+const bub=$("#bub");let two=false,bt;
+function say(t){bub.textContent=t;bub.style.display="block";clearTimeout(bt);bt=setTimeout(()=>bub.style.display="none",1800)}
+function fall(e,tf){e.style.transition="none";e.style.top="8px";void e.offsetWidth;e.style.transition="top 1.6s "+tf;e.style.top="165px"}
+function flag(){fall($("#s1"),"linear");if(two)fall($("#s2"),"steps(10)");$("#smsg").textContent=two?"Green flag → both stars fall!":"Green flag → the star falls."}
+function space(){say("Caught it!");$("#smsg").textContent="Space key pressed → sprite says “Caught it!”"}
+$("#bf").onclick=flag;$("#bs").onclick=space;$("#bc").onclick=()=>{say("You clicked me! ✨");$("#smsg").textContent="Sprite clicked → a message appears."};
+$("#s1").onclick=$("#s2").onclick=$("#bc").onclick;
+$("#two").onclick=()=>{two=!two;$("#s2").style.display=two?"block":"none";$("#two").textContent=two?"➖ Remove star":"➕ Second star";$("#smsg").textContent=two?"A second star = a second interactive element!":"One star again."};
+addEventListener("keydown",e=>{if(e.code=="Space"&&$("#p0").classList.contains("on")&&!/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName)){e.preventDefault();space()}});
+/* timers */
+const S=[["Starter",5,"#ffd23f"],["Teacher Modelling",10,"#3ee0ff"],["Guided Practice",10,"#b794ff"],["Practical Challenge",20,"#35e89a"],["Plenary",5,"#ff7eb6"]];
+let cur=0,sr=300,tr=3000,run=false,started=false,over=false;
+function beep(){try{const c=new(window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);g.gain.value=.15;o.frequency.value=880;o.start();o.stop(c.currentTime+.5)}catch(e){}}
+function draw(){
+ $("#big").textContent=fmt(tr);$("#tb").style.width=(3000-tr)/30+"%";
+ const tot=S[cur][1]*60,w=run&&sr<=60&&!over;
+ $("#sn").textContent=over?"🎉 Lesson complete!":"Now: "+S[cur][0]+(w?" – nearly finished!":"");$("#now").textContent=over?"Well done, everyone!":D[ses].now[cur];
+ $("#stime").textContent=fmt(sr);$("#sb").style.width=(tot-sr)/tot*100+"%";
+ $("#stime").classList.toggle("warn",w);$("#sn").classList.toggle("warn",w);$("#stime").style.color=w?"":S[cur][2];
+ $("#go").textContent=!started||over?"▶ Start":run?"⏸ Pause":"▶ Resume";$("#go").className="b "+(run?"yl":"gr");
+ $("#stages").innerHTML=S.map((s,i)=>'<div class="sl '+(i==cur&&!over?"act":i<cur||over?"done":"")+'" data-i="'+i+'"><i style="background:'+s[2]+'"></i>'+(i<cur||over?"✓ ":"")+s[0]+"<b>"+s[1]+" min</b></div>").join("");
+ $$(".sl").forEach(e=>e.onclick=()=>jump(+e.dataset.i))}
+function jump(i){over=false;cur=i;sr=S[i][1]*60;tr=S.slice(i).reduce((a,s)=>a+s[1]*60,0);draw()}
+function next(){beep();if(cur<4)jump(cur+1);else{run=false;over=true;tr=0;sr=0;draw()}}
+setInterval(()=>{if(!run)return;tr--;sr--;if(sr<=0)next();else{draw();if(sr<=10)beep()}},1000);
+$("#go").onclick=()=>{if(over)jump(0);started=true;run=!run;draw()};
+$("#skip").onclick=()=>{if(!over)next()};
+$("#rs").onclick=()=>{run=false;started=false;jump(0)};
+/* quiz */
+let qs,res,qi;
+function newQuiz(){qs=D[ses].q.map(q=>({...q,o:q.o&&shuf(q.o),mo:q.m&&shuf(q.m.map(x=>x[1]))}));res=[];qi=0;showQ()}
+function showQ(){
+ const score=res.filter(r=>r&&r.ok).length,box=$("#qa");
+ if(qi>=6){const rv=qs.map((q,i)=>'<div>'+(res[i].ok?"✅":"❌")+" Q"+(i+1)+" "+q.t+(res[i].ok?"":"<br><small>Answer: "+(q.m?q.m.map(x=>x[0]+" → "+x[1]).join("; "):q.a)+"</small>")+"</div>").join("");
+  box.innerHTML='<div class="qh"><span>🏁 Assessment complete</span><span class="pill">Score '+score+" / 6</span></div><div style=\"font-size:34px;font-weight:800\">"+(score==6?"🌟 Perfect score! Amazing work!":score>=4?"👏 Great work! Check the ❌ to learn more.":"💪 Good try! Check the ❌ and try again.")+'</div><div class="rv">'+rv+'</div><button class="b gr" onclick="newQuiz()">🔁 Try Again</button>';return}
+ const q=qs[qi];let body;
+ if(q.m)body=q.m.map((p,i)=>'<div class="mrow" id="m'+i+'"><span>'+p[0]+'</span>→<select><option value="">Choose…</option>'+q.mo.map(o=>"<option>"+o+"</option>").join("")+"</select></div>").join("")+'<button class="b" id="mc">Check answers</button>';
+ else body=(q.code?'<pre class="rule" style="margin-bottom:16px;font-size:30px">'+q.code+"</pre>":"")+'<div class="opts">'+q.o.map(o=>'<button class="b">'+o+"</button>").join("")+"</div>";
+ box.innerHTML='<div class="qh"><span>Question '+(qi+1)+" of 6 · "+q.t+'</span><span class="pill">Score '+score+"</span></div><div class=\"bar\"><i style=\"width:"+qi/6*100+'%"></i></div><div class="qq">'+q.q+"</div>"+body+'<div class="fb" id="fb"></div>';
+ const done=ok=>{res[qi]={ok};$("#fb").innerHTML=(ok?"✅ Correct! ":"❌ Not quite. ")+q.f+' <button class="b" id="nx">'+(qi==5?"See my score ▶":"Next ▶")+"</button>";$("#nx").onclick=()=>{qi++;showQ()};$(".pill").textContent="Score "+res.filter(r=>r&&r.ok).length};
+ if(q.m)$("#mc").onclick=()=>{let ok=true;q.m.forEach((p,i)=>{const r=$("#m"+i),sl=r.querySelector("select"),g=sl.value==p[1];r.classList.add(g?"ok":"no");sl.disabled=true;ok=ok&&g});$("#mc").disabled=true;done(ok)};
+ else $$(".opts .b").forEach(b=>b.onclick=()=>{const ok=b.textContent==q.a;$$(".opts .b").forEach(x=>{x.disabled=true;if(x.textContent==q.a)x.classList.add("ok")});if(!ok)b.classList.add("no");done(ok)})}
+/* practical activity */
+const C=["when green flag clicked","go to x: -100 y: 150","repeat 10 [change y by -10]"];let pool,picks;
+function seqR(){const done=picks.length==3,ok=done&&picks.every((x,i)=>x==C[i]);
+ $("#act").innerHTML='<h2>🧩 Order the sequence cards (tap 1st, 2nd, 3rd)</h2><div class="sq"><div>'+pool.filter(x=>!picks.includes(x)).map(x=>'<button class="b" data-t="'+x+'">'+x+"</button>").join("")+'</div><div>'+picks.map((x,i)=>'<div class="mrow '+(done?(x==C[i]?"ok":"no"):"")+'">'+(i+1)+". "+x+"</div>").join("")+"</div></div>"+(done?'<div class="stat" style="margin:6px 0">'+(ok?"✅ Correct sequence!":"❌ Not quite – the event comes first.")+"</div>":"")+'<button class="b yl" id="sr" style="font-size:21px;padding:6px 14px">↺ Reset cards</button>';
+ $$("#act [data-t]").forEach(b=>b.onclick=()=>{picks.push(b.dataset.t);seqR()});$("#sr").onclick=()=>{pool=shuf(C);picks=[];seqR()}}
+let tt;const TS=["Click the green flag","Press the key","Click the sprite"];
+function testR(){const n=tt.filter(Boolean).length;
+ $("#act").innerHTML='<h2>📋 My test table</h2><div class="tr">'+TS.map((t,i)=>'<div class="mrow"><span>'+t+'</span><button class="b'+(tt[i]=="ok"?" sel":"")+'" data-i="'+i+'" data-v="ok">✅ Works</button><button class="b'+(tt[i]=="bug"?" sel bug":"")+'" data-i="'+i+'" data-v="bug">🐞 Bug</button></div>').join("")+'</div><div class="stat">Tested: '+n+" / 3"+(n==3?" – now find one thing to fix!":"")+"</div>";
+ $$("#act [data-v]").forEach(b=>b.onclick=()=>{tt[+b.dataset.i]=b.dataset.v;testR()})}
+function load(n){ses=n;const d=D[n];$$(".sb").forEach(b=>b.classList.toggle("on",b.dataset.s==n));
+ $("#lt").textContent=d.sub;$("#lo").textContent=d.lo;$("#voc").innerHTML="Key words: "+d.voc.map(v=>'<span class="tag">'+v+"</span>").join("");
+ chk($("#sc"),d.sc,$("#scb"),$("#scp"));
+ chk($("#pc"),d.steps.map(s=>s[0]+'<span class="mn">'+s[1]+" min</span>"),$("#pcb"),$("#pcp"));
+ $("#ref").innerHTML=d.ref;$("#xt").innerHTML="<h2>🌈 Differentiation &amp; homework</h2>"+d.xt;
+ if(d.act=="seq"){pool=shuf(C);picks=[];seqR()}else{tt=[0,0,0];testR()}
+ $("#pq").innerHTML=d.plen.map((t,i)=>'<div class="c t'+(i+1)+'"><h2>✏️ '+t+"</h2><textarea></textarea></div>").join("");
+ $$(".tl .b").forEach(x=>x.classList.remove("sel"));$("#tlm").textContent="";
+ run=false;started=false;jump(0);newQuiz()}
+$$(".sb").forEach(b=>b.onclick=()=>load(+b.dataset.s));
+$$(".tl .b").forEach(b=>b.onclick=()=>{$$(".tl .b").forEach(x=>x.classList.toggle("sel",x==b));$("#tlm").textContent=b.textContent.includes("Green")?"Great! Can you help a partner?":b.textContent.includes("Yellow")?"Ask a partner or your teacher.":"That’s OK – we’ll practise more!"});
+load(1);
+</script></body></html>
